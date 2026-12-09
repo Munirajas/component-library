@@ -317,9 +317,9 @@ export const RecurrenceRuleBuilder = forwardRef<
         </div>
       </div>
       {showSwitchRow && (
-        <div className="flex flex-wrap items-end gap-6">
+        <div className="flex flex-wrap items-end gap-12">
           {showType ? (
-            <div className="min-w-[180px] flex-1">
+            <div className="min-w-[180px]">
               <ScheduleOptionFields
                 types={types}
                 typeId={typeId}
@@ -328,15 +328,6 @@ export const RecurrenceRuleBuilder = forwardRef<
               />
             </div>
           ) : null}
-          {showRecurrence && (
-            <ScheduleSwitch
-              label="Recurring"
-              checked={isRecurring}
-              disabled={disabled}
-              testId="modules-amenities-components-schedule-recurrencerulebuilder--button--switch"
-              onChange={handleRecurringToggle}
-            />
-          )}
           {onActiveChange && (
             <ScheduleSwitch
               label="Active"
@@ -346,6 +337,16 @@ export const RecurrenceRuleBuilder = forwardRef<
               onChange={onActiveChange}
             />
           )}
+          {showRecurrence && (
+            <ScheduleSwitch
+              label="Recurring"
+              checked={isRecurring}
+              disabled={disabled}
+              testId="modules-amenities-components-schedule-recurrencerulebuilder--button--switch"
+              onChange={handleRecurringToggle}
+            />
+          )}
+          
         </div>
       )}
 
