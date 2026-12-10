@@ -65,3 +65,54 @@
   height: 0.75rem;
   border-radius: 9999px;
 }
+
+.hl-calendar-month-event {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+.hl-calendar-month-event-time {
+  flex-shrink: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hl-calendar-month-event-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hl-calendar-event-tooltip {
+  position: fixed;
+  z-index: 80;
+  width: max-content;
+  max-width: 18rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  background: #111827;
+  color: #f9fafb;
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
+  pointer-events: none;
+}
+
+.hl-calendar-event-tooltip-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.hl-calendar-event-tooltip-row + .hl-calendar-event-tooltip-row {
+  margin-top: 0.25rem;
+}
+
+.hl-calendar-event-tooltip-label {
+  color: #d1d5db;
+}

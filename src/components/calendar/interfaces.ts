@@ -27,6 +27,8 @@ export interface CalendarEventLabelConfig {
 
 export type CalendarEventLabelMap = Record<string, CalendarEventLabelConfig | string>;
 
+export type CalendarEventLabels = CalendarEventLabelMap | CalendarEventLabelConfig[];
+
 export interface CalendarColorTheme {
   primary?: string;
   primaryHover?: string;
@@ -116,7 +118,7 @@ export interface CalendarProps {
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
   colorTheme?: CalendarColorTheme;
-  eventLabels?: CalendarEventLabelMap;
+  eventLabels?: CalendarEventLabels;
   colorMap?: Record<string, string>;
   showLegend?: boolean;
   selectable?: boolean;

@@ -38,18 +38,15 @@ export function ScheduleCalendar({
 }: Props) {
   const eventLabels = useMemo(
     () =>
-      Object.fromEntries(
-        (types ?? []).map((type, index): [string, CalendarEventLabelConfig] => [
-          type.id,
-          {
-            key: type.id,
-            name: type.name,
-            color:
-              type.color ??
-              FALLBACK_TYPE_COLORS[index % FALLBACK_TYPE_COLORS.length],
-            textColor: "#ffffff",
-          },
-        ]),
+      (types ?? []).map(
+        (type, index): CalendarEventLabelConfig => ({
+          key: type.id,
+          name: type.name,
+          color:
+            type.color ??
+            FALLBACK_TYPE_COLORS[index % FALLBACK_TYPE_COLORS.length],
+          textColor: "#ffffff",
+        }),
       ),
     [types],
   );
@@ -73,7 +70,7 @@ export function ScheduleCalendar({
     });
   }, [dates, types]);
 
-  const hasLegend = Object.keys(eventLabels).length > 0;
+  const hasLegend = eventLabels.length > 0;
   const isClient = useSyncExternalStore(
     subscribeToNothing,
     () => true,

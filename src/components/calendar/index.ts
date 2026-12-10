@@ -13,6 +13,7 @@ export type {
   CalendarEventLabelKey,
   CalendarEventLabelConfig,
   CalendarEventLabelMap,
+  CalendarEventLabels,
   CalendarColorTheme,
   CalendarToolbarConfig,
   CalendarToolbarContext,

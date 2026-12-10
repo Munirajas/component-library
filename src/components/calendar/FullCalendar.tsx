@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { clsx } from 'clsx';
 import 'temporal-polyfill/global';
 import FullCalendarBase, {
@@ -17,11 +18,14 @@ import '@fullcalendar/react/themes/monarch/theme.css';
 import '@fullcalendar/react/themes/monarch/palettes/blue.css';
 import { CalendarToolbar } from './CalendarToolbar';
 import {
+  calendarEventTooltipRows,
   eventMatchesSearch,
   eventOverlapsRange,
+  formatMonthEventTime,
   getResolvedLabels,
   mergeColorTheme,
   normalizeCalendarEvent,
+  type CalendarTooltipRow,
 } from './dateUtils';
 import {
   CALENDAR_VIEW_MAP,
@@ -84,6 +88,11 @@ export function FullCalendar({
   const [debouncedQuery, setDebouncedQuery] = useState(query);
   const [title, setTitle] = useState('');
   const [visibleRange, setVisibleRange] = useState<{ start: Date; end: Date } | null>(null);
+  const [tooltip, setTooltip] = useState<{
+    x: number;
+    y: number;
+    rows: CalendarTooltipRow[];
+  } | null>(null);
   const theme = useMemo(() => mergeColorTheme(colorTheme), [colorTheme]);
   const availableViews = views.length > 0 ? views : DEFAULT_VIEWS;
   const optionsRef = useRef(options);
@@ -109,6 +118,7 @@ export function FullCalendar({
         setInternalView(next);
       }
       controller.changeView(CALENDAR_VIEW_MAP[next]);
+      setTooltip(null);
       onViewChange?.(next);
     },
     [controller, isViewControlled, onViewChange],
@@ -170,6 +180,33 @@ export function FullCalendar({
   const goPrev = useCallback(() => controller.prev(), [controller]);
   const goNext = useCallback(() => controller.next(), [controller]);
   const goToday = useCallback(() => controller.today(), [controller]);
+
+  const hideTooltip = useCallback(() => setTooltip(null), []);
+
+  const showMonthTooltip = useCallback(
+    (info: Parameters<NonNullable<CalendarProps['onEventMouseEnter']>>[0]) => {
+      if (currentViewRef.current !== 'month') {
+        hideTooltip();
+        return;
+      }
+      const extras = (info.event.extendedProps ?? {}) as Record<string, unknown>;
+      const x = Math.min(info.jsEvent.clientX + 12, window.innerWidth - 300);
+      const y = Math.min(info.jsEvent.clientY + 16, window.innerHeight - 180);
+      setTooltip({
+        x: Math.max(8, x),
+        y: Math.max(8, y),
+        rows: calendarEventTooltipRows({
+          title: info.event.title,
+          start: extras.originalStart ?? info.event.start,
+          end: extras.originalEnd ?? info.event.end,
+          allDay: info.event.allDay,
+          status: extras.status,
+          type: extras.type,
+        }),
+      });
+    },
+    [hideTooltip],
+  );
 
   const toolbarContext: CalendarToolbarContext = useMemo(
     () => ({
@@ -257,16 +294,51 @@ export function FullCalendar({
         selectable={selectable}
         editable={editable}
         dayMaxEvents={dayMaxEvents}
+        eventContent={options?.eventContent ?? ((arg) => {
+          if (arg.view.type !== 'dayGridMonth') return true;
+          const time = arg.isStart
+            ? formatMonthEventTime(arg.event.start, arg.event.allDay)
+            : '';
+          return (
+            <div className="hl-calendar-month-event">
+              {time ? <span className="hl-calendar-month-event-time">{time}</span> : null}
+              <span className="hl-calendar-month-event-title">{arg.event.title}</span>
+            </div>
+          );
+        })}
         lazyFetching
         progressiveEventRendering
         timeZone={options?.timeZone ?? 'local'}
         datesSet={handleDatesSet}
         eventClick={onEventClick ?? options?.eventClick}
-        eventMouseEnter={onEventMouseEnter ?? options?.eventMouseEnter}
-        eventMouseLeave={onEventMouseLeave ?? options?.eventMouseLeave}
+        eventMouseEnter={(info) => {
+          showMonthTooltip(info);
+          (onEventMouseEnter ?? options?.eventMouseEnter)?.(info);
+        }}
+        eventMouseLeave={(info) => {
+          hideTooltip();
+          (onEventMouseLeave ?? options?.eventMouseLeave)?.(info);
+        }}
         dateClick={onDateClick ?? options?.dateClick}
         select={onDateSelect ?? options?.select}
       />
+      {tooltip && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="hl-calendar-event-tooltip"
+              style={{ left: tooltip.x, top: tooltip.y }}
+              role="tooltip"
+            >
+              {tooltip.rows.map((row) => (
+                <div key={row.label} className="hl-calendar-event-tooltip-row">
+                  <span className="hl-calendar-event-tooltip-label">{row.label}</span>
+                  <span>{row.value}</span>
+                </div>
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

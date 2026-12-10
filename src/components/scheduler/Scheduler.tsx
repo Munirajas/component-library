@@ -271,18 +271,6 @@ export function Scheduler({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
-            data-testid="modules-amenities-components-schedule-schedulelist--button--listview"
-            type="button"
-            aria-label="List view"
-            aria-pressed={view === "list"}
-            className={viewButtonClass("list")}
-            onClick={() => setView("list")}
-          >
-            <span className="flex h-4 w-4 items-center justify-center">
-              {ListIcon}
-            </span>
-          </button>
-          <button
             data-testid="modules-amenities-components-schedule-schedulelist--button--calendarview"
             type="button"
             aria-label="Calendar view"
@@ -292,6 +280,18 @@ export function Scheduler({
           >
             <span className="flex h-4 w-4 items-center justify-center">
               {CalendarIcon}
+            </span>
+          </button>
+          <button
+            data-testid="modules-amenities-components-schedule-schedulelist--button--listview"
+            type="button"
+            aria-label="List view"
+            aria-pressed={view === "list"}
+            className={viewButtonClass("list")}
+            onClick={() => setView("list")}
+          >
+            <span className="flex h-4 w-4 items-center justify-center">
+              {ListIcon}
             </span>
           </button>
         </div>
