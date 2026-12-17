@@ -21,3 +21,5 @@ export * from "./feedback/Popover.stories";
 export * from "./feedback/Tooltip.stories";
 export * from "./calendar/FullCalendar.stories";
 export * from "./scheduler/Scheduler.stories";
+export * from "./seatMap/SeatMapBuilder.stories";
+export * from "./seatMap/SeatMapViewer.stories";
